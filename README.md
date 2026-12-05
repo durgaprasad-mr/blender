@@ -13,6 +13,18 @@ uv sync --locked
 uv run --locked blender-mcp-ruben --help
 ```
 
+## Try the demo
+
+The demo starts an MCP client, sends a Python script to the Blender MCP server, and runs that script in Blender in the background.
+
+```sh
+uv run --locked python examples/demo_cube.py
+```
+
+The command saves `demo-output/mcp-cube.blend` and `demo-output/mcp-cube.png`. Open the `.blend` file in Blender to inspect the cube, camera, and light. Use `--output-dir` to save another run in a new directory. If Blender is outside your PATH, pass `--blender-executable` followed by its full path.
+
+![A blue cube with rounded edges on a studio floor, rendered by the Blender MCP demo](examples/mcp-cube-preview.png)
+
 ## Connect an MCP client
 
 For a client that supports local stdio servers, add a configuration like this. Replace `/absolute/path/to/blender` with the path to your checkout.
@@ -32,7 +44,11 @@ If Blender is outside the client's PATH, append `"--blender-executable", "/path/
 
 ## Run a script
 
-Call `execute_code_headless` with Python code and an optional timeout in seconds. Ask the client to create a cube and save the scene to a new file at an absolute path you choose.
+Once your MCP client is connected, try this prompt with an absolute path on your machine.
+
+> Use Blender MCP to create a cube named MCP Cube and save it as `/absolute/path/to/mcp-cube.blend`.
+
+The client calls `execute_code_headless` with a Python script and an optional timeout in seconds. Here is the script for that request.
 
 ```python
 import bpy
