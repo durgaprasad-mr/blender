@@ -1,65 +1,52 @@
-[![MseeP.ai Security Assessment Badge](https://mseep.net/pr/neka-nat-freecad-mcp-badge.png)](https://mseep.ai/app/neka-nat-freecad-mcp)
+# Blender MCP
 
-# BlenderCAD MCP
+Run Blender Python scripts from an MCP client. Use `bpy` to create a scene, open or edit a `.blend` file, and render images. Each tool call runs Blender in a fresh background process and returns the script output and execution status.
 
-Control BlenderCAD from Claude Desktop and other MCP clients. Create and edit models,
-run Python scripts, inspect documents, and run FEM analyses.
+## Install from this repository
 
-## Demo
+Install [Blender](https://www.blender.org/download/), Python 3.12 or newer, and [uv](https://docs.astral.sh/uv/).
 
-Design a flange:
-
-![Designing a flange in FreeCAD](./assets/freecad_mcp4.gif)
-
-See [more demos and examples](docs/examples.md) for a toy car, modelling from a
-2D drawing, and agent integrations.
-
-## Quick start
-
-You need FreeCAD and [uv / uvx](https://docs.astral.sh/uv/guides/tools/).
-FreeCAD MCP has two components: an addon running inside FreeCAD and an MCP server
-launched by your client.
-
-### 1. Install and start the FreeCAD addon
-
-```bash
-git clone https://github.com/neka-nat/freecad-mcp.git
-cd freecad-mcp
+```sh
+git clone https://github.com/durgaprasad-mr/blender.git
+cd blender
+uv sync --locked
+uv run --locked blender-mcp-ruben --help
 ```
 
-Copy `addon/FreeCADMCP` into your [FreeCAD addon directory](docs/installation.md#addon-directory),
-then restart FreeCAD. Select the **MCP Addon** workbench and click
-**Start RPC Server** in the **FreeCAD MCP** toolbar.
+## Connect an MCP client
 
-See the [installation guide](docs/installation.md) for platform-specific commands
-and screenshots.
-
-### 2. Connect Claude Desktop
-
-Add the following entry to `claude_desktop_config.json`:
+For a client that supports local stdio servers, add a configuration like this. Replace `/absolute/path/to/blender` with the path to your checkout.
 
 ```json
 {
   "mcpServers": {
-    "freecad": {
-      "command": "uvx",
-      "args": ["freecad-mcp"]
+    "blender": {
+      "command": "uv",
+      "args": ["--directory", "/absolute/path/to/blender", "run", "--locked", "blender-mcp-ruben"]
     }
   }
 }
 ```
 
-Restart Claude Desktop to load the configuration, keep FreeCAD open with its RPC
-server running, and ask Claude to create a model. Connections use `localhost` by
-default.
+If Blender is outside the client's PATH, append `"--blender-executable", "/path/to/the/Blender/executable"` to `args`. On macOS, the executable is usually `/Applications/Blender.app/Contents/MacOS/Blender`. On Windows, use the full path to `blender.exe` and escape backslashes in the JSON.
 
-## Documentation
+## Run a script
 
-| Guide | Contents |
-| --- | --- |
-| [Installation](docs/installation.md) | Addon directories, setup screenshots, running from source |
-| [Configuration](docs/configuration.md) | Auto-start, text feedback, remote connections |
-| [Tools](docs/tools.md) | Available tools, screenshots, FEM analysis |
-| [Code execution](docs/execution.md) | GUI execution, background jobs, headless scripts, timeout troubleshooting |
-| [Demos and examples](docs/examples.md) | Design demos, FEM example, ADK and LangChain integrations |
+Call `execute_code_headless` with Python code and an optional timeout in seconds. Ask the client to create a cube and save the scene to a new file at an absolute path you choose.
 
+```python
+import bpy
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.mesh.primitive_cube_add()
+bpy.context.object.name = "MCP Cube"
+bpy.ops.wm.save_as_mainfile(filepath="/absolute/path/to/mcp-cube.blend")
+```
+
+Run scripts you trust because Blender executes them with your local account permissions. To edit the same scene in another call, open the saved file with `bpy.ops.wm.open_mainfile` and save your changes.
+
+Run the tests with `uv run --locked pytest`. The MCP integration test uses Blender from PATH when available.
+
+## Credits
+
+This project started from [FreeCAD MCP](https://github.com/neka-nat/freecad-mcp). The earlier FreeCAD prototype is in `prototype/freecad` for reference. See [LICENSE](LICENSE).
