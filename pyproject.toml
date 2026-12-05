@@ -1,31 +1,29 @@
 [project]
-name = "freecad-mcp"
-version = "0.1.23"
-description = "Add your description here"
+name = "blender-mcp-ruben"
+version = "0.1.0"
+description = "Run Blender Python scripts from MCP clients"
 readme = "README.md"
-authors = [
-    { name = "neka-nat", email = "nekanat.stock@gmail.com" }
-]
 license = { text = "MIT" }
 requires-python = ">=3.12"
-dependencies = [
-    "mcp[cli]>=1.12.2,<3",
-    "validators>=0.34.0",
-]
+dependencies = ["mcp>=1.13,<2"]
 
 [project.scripts]
-freecad-mcp = "freecad_mcp.server:main"
+blender-mcp-ruben = "blender_mcp.server:main"
+
+[project.urls]
+Repository = "https://github.com/durgaprasad-mr/blender"
 
 [dependency-groups]
-dev = [
-    "pytest>=8,<10",
-]
+dev = ["pytest>=8,<10"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
+[tool.hatch.build.targets.wheel]
+packages = ["src/blender_mcp"]
+
 [tool.hatch.build.targets.sdist]
-exclude = ["assets", "results"]
+exclude = ["prototype"]
 
 [build-system]
 requires = ["hatchling"]
