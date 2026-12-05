@@ -46,7 +46,3 @@ bpy.ops.wm.save_as_mainfile(filepath="/absolute/path/to/mcp-cube.blend")
 Run scripts you trust because Blender executes them with your local account permissions. To edit the same scene in another call, open the saved file with `bpy.ops.wm.open_mainfile` and save your changes.
 
 Run the tests with `uv run --locked pytest`. The MCP integration test uses Blender from PATH when available.
-
-## Credits
-
-This project started from [FreeCAD MCP](https://github.com/neka-nat/freecad-mcp). The earlier FreeCAD prototype is in `prototype/freecad` for reference. See [LICENSE](LICENSE).
