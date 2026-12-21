@@ -34,8 +34,8 @@ uv run --locked python examples/demo_cube.py
   and missing-Blender paths should stay covered without needing a real
   Blender install (a fake executable, as in `tests/test_reporting.py`,
   works).
-- Run `ruff check src tests benchmarks examples` before pushing; CI runs
-  it plus the tests on Python 3.12 and 3.13. If you change reporting
+- Run `ruff check src tests benchmarks examples` and the tests before
+  pushing. If you change reporting
   behaviour, re-run `python benchmarks/bench_headless.py --output
   benchmarks/results.json` and update the README numbers from its output.
 - Do not weaken the execution safety flags (`--background`,

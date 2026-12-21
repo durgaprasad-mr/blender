@@ -107,7 +107,7 @@ The `prototype/freecad/` directory (~3,300 lines) is an experimental FreeCAD MCP
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Run the tests with `uv run --locked pytest`; the MCP integration test uses Blender from PATH when available and is skipped otherwise, and the rest run against a fake Blender executable. GitHub Actions runs ruff and the test suite on Python 3.12 and 3.13 for every push and pull request to `main`.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Run the tests with `uv run --locked pytest`; the MCP integration test uses Blender from PATH when available and is skipped otherwise, and the rest run against a fake Blender executable. Lint with `ruff check src tests benchmarks examples`.
 
 ## License
 
