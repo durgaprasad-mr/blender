@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install the package and test tools
+        run: python -m pip install -e . "pytest>=8,<10" "ruff>=0.8,<1"
+      - name: Lint
+        run: ruff check src tests benchmarks examples
+      - name: Test
+        # The real-Blender integration test skips itself when Blender is
+        # not installed; everything else runs against a fake executable.
+        run: python -m pytest -q
