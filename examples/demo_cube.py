@@ -92,7 +92,9 @@ async def run_demo(output_dir: Path, executable: str) -> None:
         messages = "\n".join(item.text for item in result.content if isinstance(item, TextContent))
         raise SystemExit(f"Blender MCP demo failed.\n{messages}")
     if not (scene_path.is_file() and image_path.is_file()):
-        raise SystemExit(f"Blender finished without writing both demo files.\n{details['output']}")
+        raise SystemExit(
+            f"Blender finished without writing both demo files.\n{details.get('output', '')}"
+        )
 
     print(f"Saved Blender project: {scene_path}")
     print(f"Saved render: {image_path}")

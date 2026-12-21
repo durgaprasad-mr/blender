@@ -8,6 +8,23 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 
+def _as_text(output: str | bytes | None) -> str:
+    """Return captured output as stripped text.
+
+    ``subprocess.run`` is called with ``encoding="utf-8"``, but a
+    ``TimeoutExpired`` does not reliably carry decoded text: on POSIX its
+    ``stdout`` is the raw bytes captured before the kill, while on Windows
+    the post-kill ``communicate()`` returns a decoded string. Calling
+    ``.decode()`` unconditionally therefore raises ``AttributeError`` on
+    Windows instead of reporting the timeout.
+    """
+    if output is None:
+        return ""
+    if isinstance(output, bytes):
+        return output.decode("utf-8", errors="replace").strip()
+    return output.strip()
+
+
 @dataclass(frozen=True)
 class ExecutionResult:
     success: bool
@@ -61,7 +78,7 @@ def run_headless(
     except subprocess.TimeoutExpired as error:
         return ExecutionResult(
             success=False,
-            output=(error.stdout or b"").decode("utf-8", errors="replace").strip(),
+            output=_as_text(error.stdout),
             timed_out=True,
             error=f"Blender did not finish within {timeout:g} seconds.",
         )
@@ -72,6 +89,6 @@ def run_headless(
     return ExecutionResult(
         success=success,
         returncode=proc.returncode,
-        output=proc.stdout.strip(),
+        output=_as_text(proc.stdout),
         error=None if success else f"Blender exited with code {proc.returncode}.",
     )
