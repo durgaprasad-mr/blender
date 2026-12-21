@@ -1,0 +1,27 @@
+{
+  "machine": "Linux x86_64, Python 3.12.3",
+  "note": "Fake instant executable: server overhead only, Blender startup excluded.",
+  "syntax_error_rejection": {
+    "repeats": 200,
+    "median_ms": 0.022,
+    "p95_ms": 0.03
+  },
+  "spawn_report_round_trip": {
+    "repeats": 50,
+    "median_ms": 1.748,
+    "p95_ms": 5.113
+  },
+  "one_megabyte_output": {
+    "repeats": 10,
+    "median_ms": 76.1,
+    "p95_ms": 148.007,
+    "returned_chars": 65578,
+    "cap_chars": 65536,
+    "truncated": true
+  },
+  "timeout_accuracy": {
+    "requested_seconds": 0.3,
+    "median_actual_seconds": 0.305,
+    "repeats": 5
+  }
+}

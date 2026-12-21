@@ -1,9 +1,10 @@
 # Contributing
 
 Thanks for helping improve Blender MCP. The supported server is the small
-package in `src/blender_mcp/`; it exposes one MCP tool,
+package in `src/blender_mcp/`; it exposes two MCP tools,
 `execute_code_headless`, which runs a Python script in a fresh Blender
-background process.
+background process, and `blender_info`, which reports the installed
+Blender version.
 
 ## Setup
 
@@ -27,12 +28,16 @@ uv run --locked python examples/demo_cube.py
 
 ## Making changes
 
-- Keep the scope tight: one headless tool, no GUI session, no state between
+- Keep the scope tight: headless execution only, no GUI session, no state between
   calls. Open an issue first for anything that changes that shape.
 - Add or update tests in `tests/` for behaviour changes. Timeout, error,
   and missing-Blender paths should stay covered without needing a real
-  Blender install (a fake executable or a monkeypatched `subprocess.run`
+  Blender install (a fake executable, as in `tests/test_reporting.py`,
   works).
+- Run `ruff check src tests benchmarks examples` before pushing; CI runs
+  it plus the tests on Python 3.12 and 3.13. If you change reporting
+  behaviour, re-run `python benchmarks/bench_headless.py --output
+  benchmarks/results.json` and update the README numbers from its output.
 - Do not weaken the execution safety flags (`--background`,
   `--factory-startup`, `--disable-autoexec`) or the input validation in
   `src/blender_mcp/headless.py`. This server runs arbitrary code by design;

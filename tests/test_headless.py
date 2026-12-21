@@ -32,17 +32,30 @@ def test_invalid_timeout_returns_a_clear_error(timeout):
     ids=["str-stdout", "bytes-stdout", "no-stdout"],
 )
 def test_timeout_reports_timed_out_for_any_captured_output(monkeypatch, captured):
-    """TimeoutExpired.stdout is bytes on POSIX but str on Windows.
+    """Captured output type varies by platform; reporting must not raise.
 
     Regression test: the timeout handler used to call ``.decode()``
     unconditionally, raising AttributeError instead of reporting
     ``timed_out=True`` when the captured output was already text.
     """
 
-    def raise_timeout(*args, **kwargs):
-        raise subprocess.TimeoutExpired(cmd="blender", timeout=1, output=captured)
+    class HangingProcess:
+        pid = 999_999_999  # not a real process; the kill must be a no-op
+        returncode = None
 
-    monkeypatch.setattr(headless.subprocess, "run", raise_timeout)
+        def __init__(self):
+            self.calls = 0
+
+        def communicate(self, timeout=None):
+            self.calls += 1
+            if self.calls == 1:
+                raise subprocess.TimeoutExpired(cmd="blender", timeout=1)
+            return captured, None
+
+        def kill(self):
+            pass
+
+    monkeypatch.setattr(headless.subprocess, "Popen", lambda *a, **k: HangingProcess())
     result = run_headless("print('hello')", timeout=1, executable=sys.executable)
     assert result.success is False
     assert result.timed_out is True
@@ -67,57 +80,56 @@ def test_installed_mcp_runs_blender_scripts(tmp_path):
 
     async def check():
         params = StdioServerParameters(command="blender-mcp-ruben")
-        async with stdio_client(params) as (read_stream, write_stream):
-            async with ClientSession(read_stream, write_stream) as client:
-                await client.initialize()
-                tools = await client.list_tools()
-                assert "execute_code_headless" in {tool.name for tool in tools.tools}
+        async with stdio_client(params) as (read_stream, write_stream), ClientSession(read_stream, write_stream) as client:
+            await client.initialize()
+            tools = await client.list_tools()
+            assert "execute_code_headless" in {tool.name for tool in tools.tools}
 
-                created = await client.call_tool(
-                    "execute_code_headless",
-                    {
-                        "code": (
-                            "import bpy\n"
-                            "bpy.ops.wm.read_factory_settings(use_empty=True)\n"
-                            "bpy.ops.mesh.primitive_cube_add()\n"
-                            "bpy.context.object.name = 'MCP Cube'\n"
-                            f"bpy.ops.wm.save_as_mainfile(filepath={str(scene_path)!r})\n"
-                        ),
-                        "timeout": 30,
-                    },
-                )
-                assert not created.isError, created
-                assert created.structuredContent["success"] is True, created
-                assert scene_path.is_file()
+            created = await client.call_tool(
+                "execute_code_headless",
+                {
+                    "code": (
+                        "import bpy\n"
+                        "bpy.ops.wm.read_factory_settings(use_empty=True)\n"
+                        "bpy.ops.mesh.primitive_cube_add()\n"
+                        "bpy.context.object.name = 'MCP Cube'\n"
+                        f"bpy.ops.wm.save_as_mainfile(filepath={str(scene_path)!r})\n"
+                    ),
+                    "timeout": 30,
+                },
+            )
+            assert not created.isError, created
+            assert created.structuredContent["success"] is True, created
+            assert scene_path.is_file()
 
-                reopened = await client.call_tool(
-                    "execute_code_headless",
-                    {
-                        "code": (
-                            "import bpy\n"
-                            f"bpy.ops.wm.open_mainfile(filepath={str(scene_path)!r})\n"
-                            "assert bpy.data.objects['MCP Cube'].type == 'MESH'\n"
-                            "print('Verified the saved cube')\n"
-                        ),
-                        "timeout": 30,
-                    },
-                )
-                assert reopened.structuredContent["success"] is True, reopened
-                assert "Verified the saved cube" in reopened.structuredContent["output"]
+            reopened = await client.call_tool(
+                "execute_code_headless",
+                {
+                    "code": (
+                        "import bpy\n"
+                        f"bpy.ops.wm.open_mainfile(filepath={str(scene_path)!r})\n"
+                        "assert bpy.data.objects['MCP Cube'].type == 'MESH'\n"
+                        "print('Verified the saved cube')\n"
+                    ),
+                    "timeout": 30,
+                },
+            )
+            assert reopened.structuredContent["success"] is True, reopened
+            assert "Verified the saved cube" in reopened.structuredContent["output"]
 
-                failed = await client.call_tool(
-                    "execute_code_headless",
-                    {"code": "raise RuntimeError('MCP test error')", "timeout": 30},
-                )
-                assert failed.structuredContent["success"] is False, failed
-                assert failed.structuredContent["returncode"] == 1
-                assert "RuntimeError: MCP test error" in failed.structuredContent["output"]
+            failed = await client.call_tool(
+                "execute_code_headless",
+                {"code": "raise RuntimeError('MCP test error')", "timeout": 30},
+            )
+            assert failed.structuredContent["success"] is False, failed
+            assert failed.structuredContent["returncode"] == 1
+            assert "RuntimeError: MCP test error" in failed.structuredContent["output"]
 
-                timed_out = await client.call_tool(
-                    "execute_code_headless",
-                    {"code": "import time; time.sleep(60)", "timeout": 1},
-                )
-                assert timed_out.structuredContent["success"] is False, timed_out
-                assert timed_out.structuredContent["timed_out"] is True
+            timed_out = await client.call_tool(
+                "execute_code_headless",
+                {"code": "import time; time.sleep(60)", "timeout": 1},
+            )
+            assert timed_out.structuredContent["success"] is False, timed_out
+            assert timed_out.structuredContent["timed_out"] is True
 
     asyncio.run(check())

@@ -79,13 +79,12 @@ async def run_demo(output_dir: Path, executable: str) -> None:
         command="blender-mcp-ruben",
         args=["--blender-executable", executable],
     )
-    async with stdio_client(server) as (read_stream, write_stream):
-        async with ClientSession(read_stream, write_stream) as client:
-            await client.initialize()
-            result = await client.call_tool(
-                "execute_code_headless",
-                {"code": cube_script(scene_path, image_path), "timeout": 120},
-            )
+    async with stdio_client(server) as (read_stream, write_stream), ClientSession(read_stream, write_stream) as client:
+        await client.initialize()
+        result = await client.call_tool(
+            "execute_code_headless",
+            {"code": cube_script(scene_path, image_path), "timeout": 120},
+        )
 
     details = result.structuredContent or {}
     if result.isError or not details.get("success"):
