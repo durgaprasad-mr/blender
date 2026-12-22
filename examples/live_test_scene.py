@@ -8,11 +8,15 @@ window daylight plus a warm desk lamp.
 Optional CC0 assets (Poly Haven, CC0 1.0, https://polyhaven.com/license):
 wood_floor, oak_veneer_01, poly_wool_herringbone, rough_linen,
 white_plaster_02 (textures) and small_empty_room_1 (HDRI), downloaded to
-~/workspace/tools/blender-assets/ (outside the repo). The runner substitutes
-__RENDER_PATH__, __BLEND_PATH__, __MODE__, __ENGINE__, __OUT_DIR__,
-__ASSET_DIR__, __USE_HDRI__ and the __STILL_*__/__GIF_*__ render settings
-before sending this code to Blender. MODE is "still", "orbit", "bench"
-(one benchmark frame) or "test" (three angle checks).
+~/workspace/tools/blender-assets/ (outside the repo); point BLENDER_ASSET_DIR
+at that folder to use them. Settings come from environment variables
+(LIVE_TEST_MODE, LIVE_TEST_ENGINE, LIVE_TEST_OUT_DIR, BLENDER_ASSET_DIR,
+LIVE_TEST_USE_HDRI, LIVE_TEST_FRAMES) with defaults matching the photoreal
+render in the README, or from dunder globals (__MODE__, __ENGINE__,
+__OUT_DIR__, __ASSET_DIR__, __USE_HDRI__, __FRAMES__, __STILL_SETTINGS__,
+__GIF_SETTINGS__, __RENDER_PATH__, __BLEND_PATH__) injected by a driver
+that execs this file. MODE is "still", "orbit", "bench" (one benchmark
+frame) or "test" (three angle checks).
 """
 
 import math
@@ -23,14 +27,32 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
-MODE = __MODE__
-ENGINE = __ENGINE__
-OUT_DIR = __OUT_DIR__
-ASSET_DIR = __ASSET_DIR__
-USE_HDRI = __USE_HDRI__
-FRAMES = __FRAMES__
-STILL_W, STILL_H, STILL_SAMPLES, STILL_THRESHOLD = __STILL_SETTINGS__
-GIF_W, GIF_H, GIF_SAMPLES, GIF_THRESHOLD = __GIF_SETTINGS__
+_G = globals()
+MODE = str(_G.get("__MODE__") or os.environ.get("LIVE_TEST_MODE", "still"))
+ENGINE = str(_G.get("__ENGINE__") or os.environ.get("LIVE_TEST_ENGINE", "CYCLES"))
+OUT_DIR = str(
+    _G.get("__OUT_DIR__")
+    or os.environ.get("LIVE_TEST_OUT_DIR")
+    or os.path.join(os.getcwd(), "examples")
+)
+ASSET_DIR = str(_G.get("__ASSET_DIR__") or os.environ.get("BLENDER_ASSET_DIR", ""))
+USE_HDRI = bool(
+    _G.get(
+        "__USE_HDRI__",
+        os.environ.get("LIVE_TEST_USE_HDRI", "1").lower() not in ("0", "false", "no"),
+    )
+)
+FRAMES = int(_G.get("__FRAMES__") or os.environ.get("LIVE_TEST_FRAMES", "24"))
+STILL_W, STILL_H, STILL_SAMPLES, STILL_THRESHOLD = _G.get(
+    "__STILL_SETTINGS__", (1280, 960, 64, 0.025)
+)
+GIF_W, GIF_H, GIF_SAMPLES, GIF_THRESHOLD = _G.get(
+    "__GIF_SETTINGS__", (560, 420, 12, 0.06)
+)
+RENDER_PATH = str(
+    _G.get("__RENDER_PATH__") or os.path.join(OUT_DIR, "live-test-render.png")
+)
+BLEND_PATH = str(_G.get("__BLEND_PATH__") or os.path.join(OUT_DIR, "live-test.blend"))
 
 random.seed(20261222)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -801,7 +823,8 @@ def place_camera(theta_deg, radius, height):
 scene.view_settings.view_transform = "AgX"
 try:
     scene.view_settings.look = "Medium High Contrast"
-except Exception:
+except (TypeError, ValueError):
+    # Look enum names differ across Blender versions; keep the default.
     pass
 scene.render.image_settings.file_format = "PNG"
 
@@ -840,9 +863,10 @@ if MODE == "still":
     scene.render.resolution_x = STILL_W
     scene.render.resolution_y = STILL_H
     place_camera(34, 6.5, 3.0)
-    scene.render.filepath = __RENDER_PATH__
+    os.makedirs(os.path.dirname(RENDER_PATH) or ".", exist_ok=True)
+    scene.render.filepath = RENDER_PATH
     bpy.ops.render.render(write_still=True)
-    bpy.ops.wm.save_as_mainfile(filepath=__BLEND_PATH__)
+    bpy.ops.wm.save_as_mainfile(filepath=BLEND_PATH)
     print("LIVE_TEST_RENDER_DONE")
 elif MODE == "bench":
     scene.render.resolution_x = GIF_W
@@ -883,5 +907,5 @@ else:  # orbit: swing +48 -> -48 -> +48, seamless loop, walls block a full 360
         scene.render.filepath = os.path.join(OUT_DIR, f"frame_{i:03d}.png")
         bpy.ops.render.render(write_still=True)
         print(f"ORBIT_FRAME {i + 1}/{FRAMES} theta {theta:.1f}", flush=True)
-    bpy.ops.wm.save_as_mainfile(filepath=__BLEND_PATH__)
+    bpy.ops.wm.save_as_mainfile(filepath=BLEND_PATH)
     print("LIVE_TEST_ORBIT_DONE")
