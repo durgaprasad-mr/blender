@@ -43,7 +43,11 @@ uv run --locked python examples/demo_cube.py
 
 The command saves `demo-output/mcp-cube.blend` and `demo-output/mcp-cube.png`. Open the `.blend` file in Blender to inspect the cube, camera, and light. Use `--output-dir` to save another run in a new directory. If Blender is outside your PATH, pass `--blender-executable` followed by its full path.
 
-![A blue cube with rounded edges on a studio floor, rendered by the Blender MCP demo](examples/mcp-cube-preview.png)
+![Photoreal desk scene rotating, built and rendered headless through the Blender MCP tool](examples/live-test-rotating.gif)
+
+The same `execute_code_headless` tool built and rendered this 387-object desk scene from [`examples/live_test_scene.py`](examples/live_test_scene.py) in Blender 4.2.9 LTS (Cycles). Change the script, change the scene.
+
+![Live test proof: desk scene render with the real tool output](examples/live-test.png)
 
 ### Connect an MCP client
 
