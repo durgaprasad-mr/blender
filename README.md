@@ -8,6 +8,12 @@
 
 MCP server that runs Python scripts in Blender in the background. Create and edit 3D scenes, save `.blend` files, and render images from any compatible MCP client. Two tools: `execute_code_headless` runs a script, `blender_info` reports the installed Blender version.
 
+![Photoreal desk scene rotating, built and rendered headless through the Blender MCP tool](examples/live-test-rotating.gif)
+
+The same `execute_code_headless` tool built and rendered this 387-object desk scene from [`examples/live_test_scene.py`](examples/live_test_scene.py) in Blender 4.2.9 LTS (Cycles). Change the script, change the scene.
+
+![Live test proof: desk scene render with the real tool output](examples/live-test.png)
+
 Use `bpy` to create a scene, open or edit a `.blend` file, and render images. Each tool call runs Blender in a fresh background process and returns the script output and execution status.
 
 ## How it works
@@ -42,12 +48,6 @@ uv run --locked python examples/demo_cube.py
 ```
 
 The command saves `demo-output/mcp-cube.blend` and `demo-output/mcp-cube.png`. Open the `.blend` file in Blender to inspect the cube, camera, and light. Use `--output-dir` to save another run in a new directory. If Blender is outside your PATH, pass `--blender-executable` followed by its full path.
-
-![Photoreal desk scene rotating, built and rendered headless through the Blender MCP tool](examples/live-test-rotating.gif)
-
-The same `execute_code_headless` tool built and rendered this 387-object desk scene from [`examples/live_test_scene.py`](examples/live_test_scene.py) in Blender 4.2.9 LTS (Cycles). Change the script, change the scene.
-
-![Live test proof: desk scene render with the real tool output](examples/live-test.png)
 
 ### Connect an MCP client
 
