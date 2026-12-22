@@ -101,9 +101,6 @@ Blender's own startup and render time dominate every real call and depend on the
 - **Blender is a separate install.** The server does not bundle Blender, and which `bpy` calls work depends on your Blender version.
 - **Local stdio only.** The server speaks MCP over stdio for a local client; it is not a network service.
 
-## Prototype: `prototype/freecad/`
-
-The `prototype/freecad/` directory (~3,300 lines) is an experimental FreeCAD MCP exploration kept for reference. It is **not** part of the shipped package: it is excluded from the source distribution, not installed by `uv sync`, and not covered by the test suite (`testpaths` points at `tests/`). It is also not runnable as-is — it imports `freecad_client` / `freecad_mcp` modules that are not in the tree. The supported server is the one in `src/blender_mcp/`. See [`prototype/freecad/README.md`](prototype/freecad/README.md).
 
 ## Contributing
 
