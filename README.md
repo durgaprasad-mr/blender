@@ -22,7 +22,7 @@ Use `bpy` to create a scene, open or edit a `.blend` file, and render images. Ea
 
 > **Security warning:** this server executes arbitrary Python code. A submitted script runs with your local account permissions and can read, write, and delete files and use the network. There is no sandbox. Only connect MCP clients you trust, and only run scripts you trust. `--disable-autoexec` stops auto-run scripts inside opened `.blend` files; it does not restrict the code you submit.
 
-## Quickstart
+## Quick start
 
 Install [Blender](https://www.blender.org/download/), Python 3.12 or newer, and [uv](https://docs.astral.sh/uv/).
 
