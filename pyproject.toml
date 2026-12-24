@@ -22,8 +22,6 @@ testpaths = ["tests"]
 [tool.hatch.build.targets.wheel]
 packages = ["src/blender_mcp"]
 
-[tool.hatch.build.targets.sdist]
-exclude = ["prototype"]
 
 [build-system]
 requires = ["hatchling"]
